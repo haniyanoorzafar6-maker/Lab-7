@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Dashboard</title>
+</head>
+<body>
+
+<h2>Weather Dashboard</h2>
+
+<button onclick="loadWeather()">Refresh Weather</button>
+
+<p id="error" style="color:red;"></p>
+
+<ul id="list"></ul>
+
+<script>
+
+let cities = [
+    {name: "Tokyo", lat: 35, lon: 139},
+    {name: "London", lat: 51.5, lon: -0.12},
+    {name: "New York", lat: 40.7, lon: -74}
+];
+
+function loadWeather() {
+
+    let ul = document.getElementById("list");
+    let error = document.getElementById("error");
+
+    ul.innerHTML = "";
+    error.innerHTML = "";
+
+    cities.forEach(function(city) {
+
+        let url = "https://api.open-meteo.com/v1/forecast?latitude="
+                  + city.lat + "&longitude=" + city.lon + "&current_weather=true";
+
+        fetch(url)
+        .then(function(res) {
+            return res.json();
+        })
+        .then(function(data) {
+
+            let temp = data.current_weather.temperature;
+            let code = data.current_weather.weathercode;
+
+            let condition = "Normal";
+
+            if(code == 0) {
+                condition = "Sunny";
+            } 
+            else if(code <= 3) {
+                condition = "Cloudy";
+            } 
+            else {
+                condition = "Rainy";
+            }
+
+            let li = document.createElement("li");
+
+            li.innerHTML = city.name + 
+                           " | Temp: " + temp + "°C" + 
+                           " | " + condition;
+
+            ul.appendChild(li);
+
+        })
+        .catch(function() {
+            error.innerHTML = "Unable to load weather data";
+        });
+
+    });
+}
+
+loadWeather();
+
+</script>
+
+</body>
+</html>
